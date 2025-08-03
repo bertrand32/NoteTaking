@@ -1,0 +1,156 @@
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-2 border-end d-none d-lg-flex">
+      <div class="d-flex flex-column bg-white shadow-s">
+       <div class="p-4 border-bottom">
+         <h4 class="fw-bold pacifico-regular">Notes</h4>
+        <ul class="nav flex-column flex-grow-1 pt-4">
+         <li class="nav-item px-0 rounded-3" [ngClass]="{'bg-light border': activeView === 'allNotes'}" (click)="changeView('allNotes')">
+          <a class="nav-link active d-flex justify-content-between align-items-center" aria-current="page" href="#">
+            <span class="text-muted" [ngClass]="{'text-muted': activeView !=='allNotes'}">   
+             <i class="fa-solid fa-house-chimney text-primary mx-1" [ngClass]="{'text-primary' : activeView === 'allNotes'}"></i>
+             All Notes 
+            </span>
+            @if (activeView === 'allNotes') {
+              <i class="fa-solid fa-chevron-right text-muted"></i>
+            }
+          </a>
+         </li>
+         <li class="nav-item px-0 rounded-3" [ngClass]="{'bg-light border': activeView === 'archivedNotes'}" (click)="changeView('archivedNotes')">
+           <a class="nav-link d-flex justify-content-between align-items-center" href="#">
+             <span [ngClass]="{'text-muted': activeView !== 'archivedNotes'}">
+             <i class="fa-solid fa-box mx-2" [ngClass]="{'text-primary': activeView === 'archivedNotes'}"></i>
+                 Archived Notes
+             </span>
+             @if ( activeView === 'archivedNotes') {
+              <i class="fa-solid fa-chevron-right text-muted"></i>
+             }
+           </a>
+        </li>
+        </ul>
+      </div>
+      <div class="p-4">
+       <h6 class="text-muted fw-bold">Tags</h6>
+       <ul class="list-unstyled mt-3">
+        <li class="mb-2"><a href="#" class="text-decoration-none text-dark"><i class="fa-solid fa-tag mx-1"></i>Cooking</a></li>
+        <li class="mb-2"><a href="#" class="text-decoration-none text-dark"><i class="fa-solid fa-tag mx-1"></i>Dev</a></li>
+        <li class="mb-2"><a href="#" class="text-decoration-none text-dark"><i class="fa-solid fa-tag mx-1"></i>Fitness</a></li>
+        <li class="mb-2"><a href="#" class="text-decoration-none text-dark"><i class="fa-solid fa-tag mx-1"></i>Health</a></li>
+        <li class="mb-2"><a href="#" class="text-decoration-none text-dark"><i class="fa-solid fa-tag mx-1"></i>Personal</a></li>
+        <li class="mb-2"><a href="#" class="text-decoration-none text-dark"><i class="fa-solid fa-tag mx-1"></i>React</a></li>
+        <li class="mb-2"><a href="#" class="text-decoration-none text-dark"><i class="fa-solid fa-tag mx-1"></i>Recipes</a></li>
+        <li class="mb-2"><a href="#" class="text-decoration-none text-dark"><i class="fa-solid fa-tag mx-1"></i>Shopping</a></li>
+        <li class="mb-2"><a href="#" class="text-decoration-none text-dark"><i class="fa-solid fa-tag mx-1"></i>Travel</a></li>
+        <li class="mb-2"><a href="#" class="text-decoration-none text-dark"><i class="fa-solid fa-tag mx-1"></i>TypeScript</a></li>
+       </ul>
+      </div>
+    </div>
+    </div>
+    <div class="border-bottom bg-light p-4 d-lg-none d-lg-block">
+      <h4 class="pacifico-regular">Notes</h4>
+    </div>
+    <div class="col-md-10 height">
+      @if (activeView === 'allNotes') {
+      <header class="d-none d-lg-flex navbar navbar-light border-bottom p-3">
+      <div class="container-fluid">
+        <h1 class="navbar-brand mb-0 h4 fw-bold">All Notes</h1>
+        <form class="d-flex align-items-center">
+          <div class="position-relative input-weidth"> 
+            <i class="fa-solid fa-magnifying-glass fs-5 position-absolute top-50 start-0 translate-middle-y ms-3"></i>
+            <input class="form-control ps-5 p-2" type="search" placeholder="Search by title, content, or tags..." aria-label="Search">
+          </div>
+          <i class="fa-solid fa-gear fs-4 ms-4"></i>
+        </form>
+      </div>
+      </header>
+      
+      @if (selectedNote) {
+      <header class="d-lg-none d-flex justify-content-between align-items-center  border-bottom bg-white">
+        <p class="text-muted mt-3" (click)="goBackToList()"><i class="fa-solid fa-chevron-left"></i>Go Back</p>
+        <div class="d-flex align-items-center gap-3">
+          <i class="fa-solid fa-trash-can fs-5" (click)="deleteNote()"></i>
+          <i class="fa-solid fa-box fs-5" (click)="archiveNote()"></i>
+          <p class="text-muted pt-3">Cancel</p>
+          <p class="text-primary pt-3">Save Note</p>
+        </div>
+      </header>
+      }
+      <div class="row">
+        <div class="col-md-2  height" [class.d-none]="isMobile && selectedNote">
+          <div class="mt-3">
+           <button class="btn btn-primary w-100">+ Create New Note</button>
+          </div>
+          @for (note of notes; track $index) {
+          <div class="border-bottom">
+          <div class="p-3 mt-4" [ngClass]="{'bg-light': note === selectedNote}" (click)="selectNote(note)" type="button">
+            <h5 class="fw-bold">{{ note.title }}</h5>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+              @for (tag of note.tags; track $index) {
+              <span class="badge bg-secondary text-dark">{{ tag }}</span>
+              }
+            </div>
+            <p class="card-text text-muted">{{note.date}}</p>
+          </div>
+          </div>
+          }
+        </div>
+
+        <div class="col-md-8 border-start position-relative">
+          @if (selectedNote) {
+            <div class="d-flex flex-column flex-grow-1 p-4" [class.d-none]="isMobile && !selectedNote">
+              <div class="pb-3 border-bottom mb-3 d-none d-lg-block">
+               <h2 class="fw-bold">{{ selectedNote.title }}</h2>
+               <div class="d-flex flex-wrap gap-3 mb-2">
+                 <p><i class="fa-solid fa-tag"></i>Tags
+                 @for (tag of selectedNote.tags; track $index) {
+                   <span class="text-muted text">{{ tag }}</span>
+                 }
+               </div>
+                <p class="text-muted"><i class="fa-solid fa-clock"></i>Last edited <span class="ms-4">{{ selectedNote.date }}</span></p>
+               </div>
+               <div class="flex-grow-1 overflow-auto" [innerHTML]="selectedNote.content">
+              </div>
+              <div class=" position-absolute bottom-0  d-none d-lg-block">
+                <hr class="ligne">
+                <div class="d-flex gap-2">
+                  <button class="btn btn-primary">Save Note</button>
+                  <button class="btn btn-outline-secondary bg-light border">Cancel</button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+        <div class="col-md-2 border d-flex flex-column p-3 d-none d-lg-flex">
+          <button class="btn border border-3 text-start mb-3" (click)="archiveNote()"><i class="fa-solid fa-box mx-2"></i>Archive Note</button>
+          <button class="btn border border-3 text-start" (click)="deleteNote()"><i class="fa-solid fa-trash-can mx-2"></i>Delete Note</button>
+        </div>
+        
+        <footer class="d-lg-none d-flex align-items-center justify-content-around pt-3 border icons">
+         <button class="btn">
+            <i class="fa-solid fa-house-chimney fs-4 text-muted"></i>
+            <p class="text-muted">Home</p>
+         </button>
+         <button class="btn">
+            <i class="fa-solid fa-magnifying-glass fs-4 text-muted"></i>
+            <p class="text-muted">Search</p>
+         </button>
+         <button class="btn">
+            <i class="fa-solid fa-box fs-4 text-muted"></i>
+            <p class="text-muted">Archived</p>
+         </button>
+         <button class="btn">
+            <i class="fa-solid fa-tag fs-4 text-muted"></i>
+            <p class="text-muted">Tags</p>
+         </button>
+         <button class="btn">
+            <i class="fa-solid fa-gear fs-4 text-muted"></i>
+            <p class="text-muted">Settings</p>
+         </button>
+        </footer>
+      </div>
+     }
+    </div>
+  </div>
+</div>
+
